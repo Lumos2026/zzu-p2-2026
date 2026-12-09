@@ -1,0 +1,63 @@
+{
+  "title": "Expression by condition",
+  "figure_id": "figure03",
+  "canvas": {
+    "w": 120,
+    "h": 90,
+    "dpi": 600
+  },
+  "charts": [
+    {
+      "id": "chart-1",
+      "x": 10,
+      "y": 10,
+      "w": 100,
+      "h": 68,
+      "chart_type": "bar",
+      "categories": [
+        "Control",
+        "LPS",
+        "LPS+siSOCS3"
+      ],
+      "series": [
+        {
+          "name": "expression (TPM)",
+          "values": [
+            1.02,
+            4.24,
+            6.81
+          ],
+          "errors": [
+            0.08,
+            0.31,
+            0.42
+          ],
+          "column": "expression (TPM)",
+          "prov": [
+            "cell:fig3_data.csv:0:expression (TPM)"
+          ]
+        }
+      ],
+      "x_title": "condition",
+      "y_title": "expression (TPM)",
+      "title": "Expression by condition",
+      "show_legend": false,
+      "source_table": "fig3_data.csv",
+      "prov": [
+        "cell:fig3_data.csv:0:expression (TPM)"
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "id": "cap",
+      "x": 10,
+      "y": 80,
+      "w": 100,
+      "h": 6,
+      "text": "Example only \u2014 values from the demo table.",
+      "kind": "caption",
+      "font_size": 6.8
+    }
+  ]
+}

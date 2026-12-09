@@ -1,0 +1,33 @@
+{
+  "title": "Conference template fit",
+  "basename": "deck",
+  "constraints": {
+    "slide_count": 5
+  },
+  "slides": [
+    {
+      "id": "s1",
+      "use_existing": 0,
+      "title": "Title page inside the supplied master",
+      "claim": "Keep the master, fill the placeholders",
+      "evidence": [
+        "p1"
+      ],
+      "notes": "Layout inherited from the template, fonts untouched."
+    },
+    {
+      "id": "s2",
+      "use_existing": 1,
+      "title": "First content page",
+      "claim": "Content adapted, master preserved",
+      "body": [
+        "Bullet one",
+        "Bullet two"
+      ],
+      "evidence": [
+        "p2"
+      ],
+      "notes": "Text shortened to the placeholder, master unchanged."
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "title": "IL-6 / STAT3 feedback",
+  "figure_id": "figure03",
+  "canvas": {
+    "w": 180,
+    "h": 100,
+    "dpi": 600
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "LPS",
+      "role": "upstream",
+      "shape": "roundrect",
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 10,
+      "prov": [
+        "quote:LPS activates TLR4"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "NF-kB",
+      "role": "process",
+      "shape": "hexagon",
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 10,
+      "prov": [
+        "p2"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "IL-6",
+      "role": "downstream",
+      "shape": "roundrect",
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 10,
+      "prov": [
+        "p3"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "frm": "n1",
+      "to": "n2",
+      "kind": "activate",
+      "prov": [
+        "quote:LPS activates TLR4"
+      ]
+    },
+    {
+      "id": "e2",
+      "frm": "n2",
+      "to": "n3",
+      "kind": "activate",
+      "prov": [
+        "quote:NF-kB induces IL-6 expression"
+      ]
+    }
+  ],
+  "layout": {
+    "stages": [
+      [
+        "n1"
+      ],
+      [
+        "n2"
+      ],
+      [
+        "n3"
+      ]
+    ],
+    "x0": 10,
+    "y0": 30,
+    "col_gap": 18,
+    "center_y": 45
+  },
+  "legend": {
+    "id": "legend-1",
+    "title": "Relations",
+    "items": [
+      {
+        "kind": "activate",
+        "text": "activation"
+      }
+    ]
+  },
+  "texts": [
+    {
+      "id": "cap",
+      "x": 10,
+      "y": 88,
+      "w": 160,
+      "h": 8,
+      "text": "Example only \u2014 not a formal case result.",
+      "kind": "caption",
+      "font_size": 7.0
+    }
+  ]
+}

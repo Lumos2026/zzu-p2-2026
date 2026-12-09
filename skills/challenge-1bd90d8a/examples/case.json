@@ -1,0 +1,9 @@
+{
+  "case_id": "example-not-a-formal-case",
+  "materials": [
+    {
+      "name": "fig3_data.csv",
+      "path": "fig3_data.csv"
+    }
+  ]
+}

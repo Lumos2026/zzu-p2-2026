@@ -1,0 +1,122 @@
+{
+  "title": "TLR4 -> NF-kB -> IL-6 axis",
+  "figure_id": "figure03",
+  "canvas": {
+    "w": 200,
+    "h": 120,
+    "dpi": 600
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "LPS",
+      "role": "upstream",
+      "w": 24,
+      "h": 10,
+      "x": 0,
+      "y": 0,
+      "prov": [
+        "quote:LPS activates TLR4"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "TLR4",
+      "role": "entity",
+      "shape": "ellipse",
+      "w": 24,
+      "h": 10,
+      "x": 0,
+      "y": 0,
+      "prov": [
+        "quote:LPS activates TLR4"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "NF-kB",
+      "role": "process",
+      "shape": "hexagon",
+      "w": 24,
+      "h": 10,
+      "x": 0,
+      "y": 0,
+      "prov": [
+        "quote:TLR4 recruits MYD88 and activates NF-kB"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "SOCS3",
+      "role": "measured",
+      "w": 24,
+      "h": 10,
+      "x": 0,
+      "y": 0,
+      "prov": [
+        "quote:SOCS3 inhibits STAT3 activation"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "frm": "n1",
+      "to": "n2",
+      "kind": "activate",
+      "prov": [
+        "quote:LPS activates TLR4"
+      ]
+    },
+    {
+      "id": "e2",
+      "frm": "n2",
+      "to": "n3",
+      "kind": "activate",
+      "prov": [
+        "quote:TLR4 recruits MYD88 and activates NF-kB"
+      ]
+    },
+    {
+      "id": "e3",
+      "frm": "n4",
+      "to": "n3",
+      "kind": "inhibit",
+      "prov": [
+        "quote:SOCS3 inhibits STAT3 activation"
+      ]
+    }
+  ],
+  "layout": {
+    "stages": [
+      [
+        "n1",
+        "n4"
+      ],
+      [
+        "n2"
+      ],
+      [
+        "n3"
+      ]
+    ],
+    "x0": 10,
+    "y0": 20,
+    "col_gap": 20,
+    "center_y": 50
+  },
+  "legend": {
+    "id": "legend-1",
+    "title": "Relations",
+    "items": [
+      {
+        "kind": "activate",
+        "text": "activation"
+      },
+      {
+        "kind": "inhibit",
+        "text": "inhibition"
+      }
+    ]
+  }
+}

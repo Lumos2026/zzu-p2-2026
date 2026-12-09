@@ -1,0 +1,98 @@
+{
+  "title": "SOCS3 loss amplifies IL-6 output",
+  "figure_id": "ga",
+  "canvas": {
+    "w": 120,
+    "h": 60,
+    "dpi": 600
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Macrophage",
+      "role": "entity",
+      "shape": "ellipse",
+      "w": 26,
+      "h": 12,
+      "x": 0,
+      "y": 0,
+      "prov": [
+        "quote:Macrophages were stimulated with LPS"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "- SOCS3",
+      "role": "emphasis",
+      "w": 24,
+      "h": 10,
+      "x": 0,
+      "y": 0,
+      "prov": [
+        "quote:SOCS3 was knocked down"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "IL-6 x6.7",
+      "role": "downstream",
+      "shape": "pill",
+      "w": 26,
+      "h": 12,
+      "x": 0,
+      "y": 0,
+      "prov": [
+        "quote:IL-6 expression increased 6.7-fold"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "frm": "n1",
+      "to": "n2",
+      "kind": "flow",
+      "prov": [
+        "quote:SOCS3 was knocked down"
+      ]
+    },
+    {
+      "id": "e2",
+      "frm": "n2",
+      "to": "n3",
+      "kind": "activate",
+      "prov": [
+        "quote:IL-6 expression increased 6.7-fold"
+      ]
+    }
+  ],
+  "layout": {
+    "stages": [
+      [
+        "n1"
+      ],
+      [
+        "n2"
+      ],
+      [
+        "n3"
+      ]
+    ],
+    "x0": 8,
+    "y0": 24,
+    "col_gap": 10,
+    "center_y": 30
+  },
+  "texts": [
+    {
+      "id": "cap",
+      "x": 8,
+      "y": 52,
+      "w": 104,
+      "h": 6,
+      "text": "Example only",
+      "kind": "caption",
+      "font_size": 7.0
+    }
+  ]
+}

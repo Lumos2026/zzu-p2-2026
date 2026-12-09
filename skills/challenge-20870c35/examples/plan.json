@@ -1,0 +1,35 @@
+{
+  "title": "10-minute journal club plan",
+  "basename": "deck",
+  "constraints": {
+    "slide_count": 10,
+    "minutes": 10
+  },
+  "slides": [
+    {
+      "id": "s1",
+      "layout": "cover",
+      "title": "One paper, one claim",
+      "claim": "State the headline before the method",
+      "evidence": [
+        "p1"
+      ],
+      "notes": "30 seconds."
+    },
+    {
+      "id": "s2",
+      "layout": "content",
+      "title": "The open question",
+      "claim": "What was unknown before this paper",
+      "body": [
+        "Context",
+        "Gap",
+        "Why it matters"
+      ],
+      "evidence": [
+        "p2"
+      ],
+      "notes": "One minute; no data yet."
+    }
+  ]
+}

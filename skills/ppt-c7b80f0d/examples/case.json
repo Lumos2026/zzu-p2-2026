@@ -1,0 +1,29 @@
+{
+  "case_id": "example-not-a-formal-case",
+  "materials": [
+    {
+      "name": "paper.md",
+      "path": "paper.md"
+    }
+  ],
+  "output_contract": {
+    "files": [
+      {
+        "role": "source",
+        "path": "deck.pptx"
+      },
+      {
+        "role": "export",
+        "path": "deck.pdf"
+      },
+      {
+        "role": "record",
+        "path": "evidence_map.json"
+      },
+      {
+        "role": "result",
+        "path": "result.json"
+      }
+    ]
+  }
+}

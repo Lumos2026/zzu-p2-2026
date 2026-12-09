@@ -1,0 +1,39 @@
+{
+  "title": "How SOCS3 terminates IL-6 signalling",
+  "basename": "deck",
+  "constraints": {
+    "slide_count": 8,
+    "minutes": 10
+  },
+  "slides": [
+    {
+      "id": "s1",
+      "layout": "cover",
+      "title": "How SOCS3 terminates IL-6 signalling",
+      "claim": "A negative feedback loop, not a passive decay",
+      "evidence": [
+        "p1"
+      ],
+      "notes": "Open with the puzzle: IL-6 signalling shuts off in minutes."
+    },
+    {
+      "id": "s2",
+      "layout": "content",
+      "title": "IL-6 activates STAT3 through a closed loop",
+      "claim": "The loop is closed by SOCS3",
+      "body": [
+        "LPS activates TLR4",
+        "NF-kB induces IL-6",
+        "IL-6 activates STAT3",
+        "SOCS3 inhibits STAT3"
+      ],
+      "figure": "figure.png",
+      "evidence": [
+        "p2",
+        "p3",
+        "p5"
+      ],
+      "notes": "Walk left to right; the red edge is inhibition."
+    }
+  ]
+}

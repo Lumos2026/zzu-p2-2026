@@ -1,0 +1,4 @@
+condition,expression (TPM),sem
+Control,1.02,0.08
+LPS,4.24,0.31
+LPS+siSOCS3,6.81,0.42

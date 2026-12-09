@@ -1,0 +1,23 @@
+{
+  "title": "Editing an existing deck in place",
+  "basename": "deck",
+  "constraints": {
+    "slide_count": 6
+  },
+  "slides": [
+    {
+      "id": "s1",
+      "use_existing": 0,
+      "title": "Same master, new claim",
+      "claim": "Reuse the layout, change the words",
+      "body": [
+        "One idea per page",
+        "Six lines maximum"
+      ],
+      "evidence": [
+        "p1"
+      ],
+      "notes": "Slide 0 of the supplied deck, rewritten in place."
+    }
+  ]
+}
