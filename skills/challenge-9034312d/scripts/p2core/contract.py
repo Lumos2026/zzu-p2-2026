@@ -154,17 +154,52 @@ def _norm_materials(raw_case: Dict[str, Any], base: str) -> List[Material]:
     return out
 
 
+# Files that live next to the material but are *not* material.  Reading them as
+# source text is the difference between a figure drawn from the paper and a figure
+# drawn from the task statement: `task.md` alone contributes a dozen nouns that
+# would otherwise become entities, and a scene `spec.json` duplicates every one.
+META_FILES = {
+    "case.json", "task.md", "task.markdown", "instruction.md", "input.json",
+    "spec.json", "plan.json", "posts.json", "manifest.json", "meta.json",
+    "config.json", "result.json", "figure.ir.json", "evidence_map.json",
+    "environment.json", "resources.yaml", "resources.yml", "github_url.txt",
+    "readme.md", "readme.txt", "license", "license.txt", "notices.txt",
+}
+META_SUFFIX = {".py", ".sh", ".pyc", ".lock", ".log", ".ipynb"}
+META_PREFIX = ("readme", "license", "task.", "case.", "spec.", "plan.")
+
+
+def _is_meta(fn: str) -> bool:
+    low = fn.lower()
+    if low in META_FILES or low.startswith("."):
+        return True
+    if low.startswith(META_PREFIX):
+        return True
+    return os.path.splitext(low)[1] in META_SUFFIX
+
+
 def _scan_dir(base: str, known: Iterable[str]) -> List[Material]:
-    """Materials present on disk but not listed in case.json (common in real cases)."""
+    """Materials present on disk but not listed in case.json (common in real cases).
+
+    Anything that is part of the harness plumbing is skipped: it is not evidence, and
+    treating it as evidence fabricates both entities and quotations.
+    """
     known_abs = {os.path.abspath(p) for p in known if p}
     out: List[Material] = []
+    # Top level only.  Recursing would pull in a previous run's own ``figure.svg`` or
+    # ``result.json`` on a second invocation, and the Skill would then "read" its own
+    # output as if it were evidence.
+    SKIP_DIRS = {"__pycache__", ".git", "node_modules", "skills", "environment",
+                 "figures", "out", "output", "outputs", "work", "results",
+                 "app", "tmp", "build", "dist"}
     for root, dirs, files in os.walk(base):
-        dirs[:] = [d for d in dirs if d not in {"__pycache__", ".git", "node_modules"}]
+        if os.path.abspath(root) != os.path.abspath(base):
+            dirs[:] = []
+            continue
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
         for fn in sorted(files):
             p = os.path.abspath(os.path.join(root, fn))
-            if p in known_abs:
-                continue
-            if fn.lower() in {"case.json", "task.md", "input.json"}:
+            if p in known_abs or _is_meta(fn):
                 continue
             kind = _kind_of(p)
             if kind == "unknown":
@@ -341,24 +376,81 @@ def _read_docx(path: str, limit: int) -> str:
 
 
 def _read_pdf(path: str, limit: int) -> str:
-    """Best-effort PDF text.  The runtime also ships a dedicated pdf-text-tool."""
-    try:
-        from pypdf import PdfReader  # type: ignore
-    except Exception:
+    """PDF text with explicit fallbacks, each page tagged ``[[page N]]``.
+
+    The runtime advertises a dedicated pdf-text tool; a container may also ship
+    ``pdftotext``, and pypdf/pdfminer may be present.  Trying the CLI first means the
+    Skill works on a machine with no third-party Python packages at all, and the page
+    markers are what let ``elements.csv`` cite a page number instead of "somewhere in
+    the paper".
+    """
+    text = _pdf_via_cli(path, limit)
+    if text:
+        return text
+    for mod in ("pypdf", "PyPDF2"):
         try:
-            from PyPDF2 import PdfReader  # type: ignore
+            reader_cls = __import__(mod, fromlist=["PdfReader"]).PdfReader
         except Exception:
-            return "[pdf text unavailable: no PDF reader; use the provided pdf-text-tool]"
+            continue
+        try:
+            reader = reader_cls(path)
+            pages: List[str] = []
+            total = 0
+            for i, page in enumerate(reader.pages):
+                body = page.extract_text() or ""
+                pages.append(f"\n[[page {i + 1}]]\n{body}")
+                total += len(body)
+                if total > limit:
+                    break
+            return "".join(pages)[:limit]
+        except Exception:
+            continue
     try:
-        reader = PdfReader(path)
-        pages = []
-        for i, page in enumerate(reader.pages):
-            pages.append(f"\n[[page {i + 1}]]\n" + (page.extract_text() or ""))
-            if sum(len(p) for p in pages) > limit:
-                break
-        return "".join(pages)[:limit]
-    except Exception as exc:  # pragma: no cover
-        return f"[pdf unreadable: {exc}]"
+        from pdfminer.high_level import extract_text  # type: ignore
+        raw = extract_text(path) or ""
+        if raw.strip():
+            return _paginate_plain(raw)[:limit]
+    except Exception:
+        pass
+    return ("[pdf text unavailable: no pdf-text tool, no pypdf and no pdfminer; the figure "
+            "can only be built from any text or table files supplied alongside]")
+
+
+def _pdf_via_cli(path: str, limit: int) -> str:
+    import shutil
+    import subprocess
+    for cmd in (["pdftotext", "-q", "-enc", "UTF-8", path, "-"],
+                ["mutool", "draw", "-F", "txt", "-o", "-", path]):
+        exe = shutil.which(cmd[0])
+        if not exe:
+            continue
+        try:
+            out = subprocess.run(cmd, capture_output=True, timeout=90)
+            raw = out.stdout.decode("utf-8", "replace")
+        except Exception:
+            continue
+        if raw.strip():
+            return _paginate_plain(raw)[:limit]
+    return ""
+
+
+def _paginate_plain(raw: str) -> str:
+    """Re-create page markers when the extractor emitted a flat stream.
+
+    Form-feed (``\\f``) is the conventional page break kept by pdftotext and
+    pdfminer; without it we keep the text as one page rather than invent numbers.
+    """
+    if "[[page " in raw:
+        return raw
+    parts = raw.split("\f")
+    if len(parts) <= 1:
+        return f"\n[[page 1]]\n{raw}"
+    out: List[str] = []
+    for i, part in enumerate(parts):
+        if not part.strip():
+            continue
+        out.append(f"\n[[page {i + 1}]]\n{part}")
+    return "".join(out)
 
 
 def iter_sentences(text: str) -> List[str]:

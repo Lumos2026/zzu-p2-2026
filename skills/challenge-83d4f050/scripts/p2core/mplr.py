@@ -127,6 +127,29 @@ def render(scene: Scene, basename: str, formats: Sequence[str] = ("pdf", "png"),
                                edgecolor="#C9C9C9", linewidth=0.6, linestyle=(0, (2, 2)),
                                zorder=1))
 
+    # compartments: the scaffolding, under everything
+    for b in scene.compartments:
+        by, bh = b["y"], b["h"]
+        style = b.get("style", "band")
+        if style == "band":
+            ax.add_patch(Rectangle((0, by), W, bh,
+                                   facecolor=b.get("color") or "#F6F8FA",
+                                   edgecolor="none", zorder=0.5))
+        elif style == "membrane":
+            mid = by + bh / 2.0
+            ax.add_patch(Rectangle((0, mid - 1.0), W, 2.0, facecolor="#FBF6E9",
+                                   edgecolor="none", zorder=0.5))
+            for dy in (-1.0, 1.0):
+                ax.plot([0, W], [mid + dy, mid + dy], color="#AEB9C4",
+                        linewidth=1.0 * 2.8346, solid_capstyle="butt", zorder=0.6)
+        if style != "none":
+            ax.plot([0, W], [by, by], color="#DCE2E8", linewidth=0.25 * 2.8346,
+                    linestyle=(0, (1.5 * 2.8346, 1.5 * 2.8346)), zorder=0.6)
+        lbl = b.get("label", "")
+        if lbl and bh >= 15.0:            # same rule as the SVG renderer
+            ax.text(1.5, by + bh / 2.0, lbl, rotation=90, fontsize=6.2,
+                    color="#8C9AA8", ha="left", va="center", zorder=0.7)
+
     # charts first (they own their axes)
     for ch in scene.charts:
         _draw_chart(fig, ch, W, H, scene)

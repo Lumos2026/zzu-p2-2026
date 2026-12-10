@@ -391,6 +391,45 @@ def _heat(t: float) -> str:
 
 
 # ----------------------------------------------------------------------- scene
+
+def compartments_svg(scene: Scene) -> str:
+    """Anatomical bands, drawn under everything else in their own named layer."""
+    parts: List[str] = [f'<g id="layer-compartments" data-kind="compartments">']
+    for b in scene.compartments:
+        y, h = b["y"], b["h"]
+        cid, style = b["id"], b.get("style", "band")
+        label = b.get("label", "")
+        if style == "band":
+            fill = b.get("color") or "#F6F8FA"
+            parts.append(f'<rect x="0" y="{_num(y)}" width="{_num(scene.w)}" '
+                         f'height="{_num(h)}" fill="{_esc(fill)}" stroke="none"/>')
+        elif style == "membrane":
+            mid = y + h / 2.0
+            for dy in (-1.0, 1.0):
+                parts.append(f'<line x1="0" y1="{_num(mid + dy)}" '
+                             f'x2="{_num(scene.w)}" y2="{_num(mid + dy)}" '
+                             f'stroke="#AEB9C4" stroke-width="1.0"/>')
+            parts.append(f'<rect x="0" y="{_num(mid - 1.0)}" width="{_num(scene.w)}" '
+                         f'height="2.0" fill="#FBF6E9" stroke="none"/>')
+        if style != "none":
+            parts.append(f'<line x1="0" y1="{_num(y)}" x2="{_num(scene.w)}" '
+                         f'y2="{_num(y)}" stroke="#DCE2E8" stroke-width="0.25" '
+                         f'stroke-dasharray="1.5,1.5"/>')
+        # A rotated label needs roughly 2 mm of width and as much height as the word
+        # is long.  On a thin band (a membrane is 8 mm) it cannot fit and would run
+        # into the neighbour, so the band is labelled only when there is room; the
+        # omission is reported in result.json rather than drawn badly.
+        if label and h >= 15.0:
+            parts.append(f'<text x="{_num(1.5)}" y="{_num(y + h / 2.0)}" '
+                         f'font-family="{_esc(scene.font_family)}" '
+                         f'font-size="{_num(6.2 * MM_PER_PT)}" '
+                         f'fill="#8C9AA8" text-anchor="start" '
+                         f'transform="rotate(-90 {_num(1.5)} {_num(y + h / 2.0)})" '
+                         f'dominant-baseline="middle">{_esc(label)}</text>')
+    parts.append('</g>')
+    return "".join(parts)
+
+
 def render_svg(scene: Scene, path: str) -> str:
     layers: Dict[str, List[str]] = {}
     order: List[str] = []
@@ -407,6 +446,8 @@ def render_svg(scene: Scene, path: str) -> str:
              f'<rect x="{_num(p["x"])}" y="{_num(p["y"])}" width="{_num(p["w"])}" '
              f'height="{_num(p["h"])}" fill="none" stroke="#C9C9C9" stroke-width="0.25" '
              f'stroke-dasharray="2,2"/></g>')
+    if scene.compartments:
+        push("layer-compartments", compartments_svg(scene))
     for ch in scene.charts:
         push(ch.layer, chart_svg(ch, scene))
     # relations first, entities on top: a line that must pass a box slides behind it

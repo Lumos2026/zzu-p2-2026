@@ -21,7 +21,8 @@ import os
 import sys
 from typing import Any, Dict, List, Optional, Sequence
 
-from . import charts, checks, contract, deck as deck_mod, extract, ir, layout, result as result_mod, sources, svgr
+from . import (charts, checks, compartments, contract, deck as deck_mod, extract,
+               ir, layout, manifest, result as result_mod, sources, svgr)
 
 
 # --------------------------------------------------------------------- helpers
@@ -43,6 +44,14 @@ def load_spec(path: str) -> Dict[str, Any]:
 
 
 def scene_from_spec(spec: Dict[str, Any]) -> ir.Scene:
+    """Compile a spec into the IR.  Pure: no I/O, no run log."""
+    run_decisions: List[str] = []
+    scene = _scene_from_spec(spec, run_decisions)
+    scene.meta.setdefault("layout_decisions", []).extend(run_decisions)
+    return scene
+
+
+def _scene_from_spec(spec: Dict[str, Any], run_decisions: List[str]) -> ir.Scene:
     canvas = spec.get("canvas", {})
     scene = ir.Scene(
         title=spec.get("title", ""),
@@ -75,10 +84,25 @@ def scene_from_spec(spec: Dict[str, Any]) -> ir.Scene:
         series = [ir.ChartSeries(**s) for s in chd.pop("series", [])]
         scene.charts.append(ir.Chart(series=series, **chd))
     scene.panels = spec.get("panels", [])
+    raw_bands = spec.get("compartments") or []
+    if raw_bands:
+        scene.compartments = compartments.normalize_bands(raw_bands, scene.h)
 
     # layout intents
     lay = spec.get("layout") or {}
-    if lay.get("stages"):
+    if lay.get("columns") and scene.compartments:
+        n = compartments.place(scene, lay["columns"],
+                               pad_x=float(lay.get("pad_x", 8.0)),
+                               col_gap=float(lay.get("col_gap", 10.0)),
+                               rows_per_band=lay.get("rows_per_band"))
+        placed_ids = {nid for col in lay["columns"] for nid in col}
+        for node in scene.nodes:
+            if node.id not in placed_ids:
+                band = scene.band_of(node)
+                if band is not None:
+                    node.y = round(band["y"] + band["h"] / 2.0 - node.h / 2.0, 2)
+        run_decisions.append(f"{n} node(s) placed into compartments")
+    elif lay.get("stages"):
         layout.column_layout(scene, lay["stages"], float(lay.get("x0", 8)),
                             float(lay.get("y0", 10)), col_gap=float(lay.get("col_gap", 12)),
                             row_gap=float(lay.get("row_gap", 4)),
@@ -105,12 +129,16 @@ def cmd_probe(args: argparse.Namespace) -> int:
     entity_pool: List[extract.Entity] = []
     relation_pool: List[extract.Relation] = []
     unresolved: List[str] = []
+    captions: List[Dict[str, Any]] = []
     for name, text in idx.raw_text.items():
         ents = extract.find_entities(text)
         rels, unres = extract.find_relations(contract.iter_sentences(text), ents)
         entity_pool.extend(ents)
         relation_pool.extend(rels)
         unresolved.extend(f"{name}: {u}" for u in unres)
+        for c in extract.find_figure_captions(text):
+            captions.append({"doc": name, "label": c.label, "page": c.page,
+                             "text": c.text[:600], "sentence": c.sentence})
 
     tables: List[Dict[str, Any]] = []
     for name, tbl in idx.tables.items():
@@ -140,6 +168,9 @@ def cmd_probe(args: argparse.Namespace) -> int:
             for r in relation_pool[:60]
         ],
         "relation_conflicts": extract.conflicts(relation_pool),
+        "figure_captions": captions[:12],
+        "compartments_mentioned": extract.find_compartments(
+            " \n".join(idx.raw_text.values())),
         "unresolved": unresolved[:40],
         "source_warnings": idx.warnings,
         "case_warnings": case.warnings,
@@ -164,6 +195,18 @@ def _probe_md(p: Dict[str, Any]) -> str:
         for m in p["materials"]:
             L.append(f"| {m['name']} | {m['kind']} | {m['bytes']} | {m['role']} | {m['exists']} |")
         L.append("")
+    if p.get("figure_captions"):
+        L += ["## figure captions found", "",
+              "| figure | page | caption (first 200 chars) |", "|---|---|---|"]
+        for c in p["figure_captions"]:
+            txt = (c["text"] or "").replace("|", "/").replace("\n", " ")[:200]
+            L.append(f"| {c['label']} | {c.get('page') or '-'} | {txt} |")
+        L.append("")
+    if p.get("compartments_mentioned"):
+        L += ["## compartments the text mentions", "",
+              ", ".join(p["compartments_mentioned"]), "",
+              "These become the horizontal bands of the figure; put each entity in the "
+              "band the sentence says it belongs to.", ""]
     if p["tables"]:
         L += ["## tables", ""]
         for t in p["tables"]:
@@ -273,6 +316,21 @@ def cmd_build(args: argparse.Namespace) -> int:
             run.decide(f"canvas grown to {w1}x{h1} mm",
                        "content exceeded the nominal 180x120 mm artboard; growing keeps "
                        "the >=6 pt label floor instead of shrinking text")
+    hidden = compartments.unlabeled(scene)
+    if hidden:
+        run.decide(f"band label(s) omitted for want of room: {', '.join(hidden)}",
+                   "a rotated label needs >=15 mm of band height; the caption names the "
+                   "band instead of printing it into its neighbour")
+    hidden = compartments.unlabeled(scene)
+    if hidden:
+        run.decide(f"band label(s) omitted for want of room: {', '.join(hidden)}",
+                   "a rotated label needs >=15 mm of band height; the caption names the "
+                   "band instead of printing it into its neighbour")
+    loops = layout.route_feedback(scene)
+    if loops:
+        run.decide(f"{loops} feedback relation(s) routed as a loop",
+                   "a backward edge sharing a segment with a forward edge would hide "
+                   "one of the two heads")
     moved = layout.route_avoid(scene)
     if moved:
         run.decide(f"{moved} relation(s) re-routed around boxes",
@@ -281,6 +339,10 @@ def cmd_build(args: argparse.Namespace) -> int:
              charts=len(scene.charts))
 
     findings = checks.lint_scene(scene) + checks.lint_text_fonts(scene)
+    for msg in compartments.audit(scene):
+        findings.append({"code": "C020", "severity": "error", "where": "compartments",
+                         "message": msg,
+                         "fix": "move the node into its band, or correct its compartment"})
     fixed = checks.apply_autofixes(scene, findings)
     if fixed:
         run.step("autofix", applied=fixed)
@@ -333,6 +395,20 @@ def cmd_build(args: argparse.Namespace) -> int:
     artifacts.append(result_mod.file_entry(os.path.join(out_dir, "figure.ir.json"),
                                            "intermediate", format="json"))
 
+    renderer = "matplotlib" if rendered else "svg-only"
+    shapes_out = [{"path": a["path"], "role": a.get("role"), "format": a.get("format"),
+                   "bytes": a.get("bytes")} for a in artifacts]
+    pack = manifest.build(scene, idx, [], renderer, shapes_out)
+    el_csv = os.path.join(out_dir, "elements.csv")
+    manifest.write_csv(pack["elements"], el_csv)
+    pack_path = os.path.join(out_dir, "evidence_map.json")
+    contract.write_json(pack_path, pack)
+    artifacts.append(result_mod.file_entry(el_csv, "record", format="csv",
+                                           rows=len(pack["elements"])))
+    artifacts.append(result_mod.file_entry(pack_path, "record", format="json"))
+    run.step("write_review_pack", elements=pack["counts"]["total"],
+             unverified=len(pack["coverage"]["unverified_elements"]))
+
     chart_maps = [charts.describe_mapping(c) for c in scene.charts]
     for c in scene.charts:
         if c.source_table and c.source_table in idx.tables:
@@ -344,7 +420,13 @@ def cmd_build(args: argparse.Namespace) -> int:
     res = result_mod.assemble(case, run, artifacts, findings, idx, gaps, uncertainty,
                              extra={"figure": scene.summary(),
                                     "chart_mapping": chart_maps,
-                                    "provenance": scene.provenance_map()})
+                                    "provenance": scene.provenance_map(),
+                                    "review_pack": {
+                                        "elements_csv": "elements.csv",
+                                        "evidence_map": "evidence_map.json",
+                                        "counts": pack["counts"],
+                                        "coverage": pack["coverage"],
+                                        "renderer": renderer}})
     res_path = result_mod.write(out_dir, res)
     print(json.dumps({"ok": res["status"] != "blocked", "status": res["status"],
                       "result": res_path, "errors": res["checks"]["by_severity"]["error"],
@@ -410,9 +492,17 @@ def _graph_spec(entities: Sequence["extract.Entity"], tagged: Sequence[Any],
     """Layered graph: rank by longest path from the sources, then column layout."""
     relations = [r for r, _doc in tagged]
     used = {r.subject for r in relations} | {r.object for r in relations}
-    names = [e.name for e in entities if e.name in used][:18]
+    # Several documents mention the same entity, and a multi-page PDF repeats it on
+    # every page: de-duplicate by name while keeping the order of first mention.
+    names: List[str] = []
+    seen_nm = set()
+    for e in entities:
+        if e.name in used and e.name not in seen_nm:
+            seen_nm.add(e.name)
+            names.append(e.name)
     if not names:
         names = sorted(used)[:18]
+    names = names[:18]
     edges = [r for r in relations if r.subject in names and r.object in names]
     indeg = {n: 0 for n in names}
     for r in edges:
@@ -429,17 +519,29 @@ def _graph_spec(entities: Sequence["extract.Entity"], tagged: Sequence[Any],
     stages: Dict[int, List[str]] = {}
     for n in names:
         stages.setdefault(min(rank[n], 5), []).append(n)
-    ordered = [stages[k] for k in sorted(stages)]
+    ordered: List[List[str]] = []
+    placed: set = set()
+    for k in sorted(stages):
+        col = [n for n in stages[k] if n not in placed]
+        placed.update(col)
+        if col:
+            ordered.append(col)
+    if not ordered:
+        ordered = [list(names)]
     node_prov: Dict[str, List[str]] = {nm: [] for nm in names}
     edge_prov: List[List[str]] = []
+    edge_prov = []
     for r, doc in tagged:
         if r.subject not in node_prov or r.object not in node_prov:
+            edge_prov.append([])
             continue
         if idx is None:
+            edge_prov.append([])
             continue
         loc = idx.cite_text(doc, r.sentence)
-        node_prov.setdefault(r.subject, []).append(loc.id)
-        node_prov.setdefault(r.object, []).append(loc.id)
+        for nm in (r.subject, r.object):
+            if loc.id not in node_prov.get(nm, []):
+                node_prov.setdefault(nm, []).append(loc.id)
         edge_prov.append([loc.id])
     nodes = [{"id": f"n{i}", "label": nm, "role": "entity", "x": 0, "y": 0,
               "w": 26, "h": 10, "shape": "roundrect",

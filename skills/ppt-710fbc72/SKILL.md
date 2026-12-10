@@ -48,6 +48,18 @@ result early and improve it — a broken run with no `result.json` scores zero.
 
 ## Procedure
 
+### 0. Check the toolchain once
+
+```bash
+python -c "import matplotlib; print(matplotlib.__version__)"
+```
+
+Figures work without matplotlib — you still get the editable SVG — but the
+PDF/PNG export needs it. If the import fails, install it once
+(`pip install matplotlib`) before building rather than shipping a source file
+with no printable export. The deck pipeline needs `python-pptx`; the PDF preview
+needs an office renderer, and its absence is reported as a gap, not hidden.
+
 ### 1. Read the contract before drawing anything
 
 ```bash
@@ -106,6 +118,33 @@ Every `prov` entry is a locator id from `probe.json`. If you cannot point at a
 sentence or a cell, the element is still allowed, but it must be listed in
 `uncertainty` — that is the honest way to include a judgement call.
 
+#### Where the entity sits is part of the claim
+
+If `probe.md` lists compartments, the material is telling you *where* things are,
+and a receptor drawn in the cytosol states something the paper did not say. Declare
+the bands and place each node in the band its sentence names:
+
+```json
+"compartments": [
+  {"id": "ec",  "label": "Extracellular",  "style": "band",     "y": 6,  "h": 20},
+  {"id": "mem", "label": "Plasma membrane", "style": "membrane", "y": 26, "h": 8},
+  {"id": "cyt", "label": "Cytosol",         "style": "band",     "y": 34, "h": 36},
+  {"id": "nuc", "label": "Nucleus",         "style": "band",     "y": 70, "h": 38}
+],
+"nodes": [{"id": "n2", "label": "TLR4", "compartment": "mem", "w": 24, "h": 12}],
+"layout": {"columns": [["n1"], ["n2"], ["n3"]], "col_gap": 5}
+```
+
+* `style: "membrane"` draws the bilayer as two lines; a node in that band is
+  centred on the membrane, because a transmembrane protein is *supposed* to
+  overhang both sides.
+* `columns` is upstream-to-downstream order. Nodes that share a column and a band
+  stack inside the band instead of landing on top of each other.
+* A relation pointing backwards is routed as a loop automatically — do not try to
+  fake a feedback arc with manual waypoints.
+* Leave `compartment` off when the material never says where the entity lives. A
+  guessed compartment is worse than an absent one.
+
 ### 3. Build
 
 ```bash
@@ -144,6 +183,7 @@ exits non-zero if one does not.
 | File | Role |
 |---|---|
 | `deck.pptx` | editable deck, built through the template's layouts |
+| `evidence_map.json` / `outline.md` | the review pack: every claim with its locator |
 | `deck.pdf` | rendered preview (office-renderer) |
 | `evidence_map.json` | per-slide claim -> locator |
 | `outline.md` | speaker-ready outline of the same plan |

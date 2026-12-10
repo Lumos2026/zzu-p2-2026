@@ -20,19 +20,33 @@ RELATION_LEXICON: List[Tuple[str, List[str]]] = [
     ("inhibit", ["inhibit", "suppress", "repress", "block", "attenuate", "downregulate",
                  "down-regulate", "reduce", "decrease", "antagonize", "impair",
                  "抑制", "阻遏", "下调", "降低", "减弱", "阻断", "拮抗"]),
+    # recruitment is not activation: the complex is assembled, not switched on, and a
+    # figure that draws it as an activating arrow overstates what the source says
+    ("recruit", ["recruit", "recruitment", "docks", "dock", "assembles",
+                 "招募", "募集", "装配"]),
+    ("phosphorylate", ["phosphorylate", "phosphorylates", "phosphorylated",
+                       "磷酸化"]),
+    ("ubiquitinate", ["ubiquitinate", "ubiquitinates", "ubiquitinated", "polyubiquitinate",
+                      "泛素化"]),
+    ("translocate", ["translocate", "translocates", "shuttle", "shuttles",
+                     "易位", "转位"]),
+    ("transcribe", ["transcribe", "transcribes", "transcription of", "transcriptional",
+                    "转录"]),
+    ("bind", ["bind", "binds", "binding to", "binds to",
+              "结合"]),
     ("activate", ["activate", "induce", "upregulate", "up-regulate", "increase",
-                  "enhance", "stimulate", "trigger", "drive", "recruit",
-                  "激活", "诱导", "上调", "促进", "增强", "触发", "招募"]),
+                  "enhance", "stimulate", "trigger", "drive",
+                  "激活", "诱导", "上调", "促进", "增强", "触发"]),
     ("promote", ["promote", "stabilize", "facilitate", "accelerate",
                  "稳定", "加速", "易化"]),
-    ("modify", ["phosphorylate", "acetylate", "methylate", "ubiquitinate", "cleave",
-                "phosphorylates", "磷酸化", "乙酰化", "甲基化", "泛素化", "切割"]),
+    ("modify", ["acetylate", "methylate", "cleave", "cleaves", "proteolyse",
+                "乙酰化", "甲基化", "切割"]),
     ("transport", ["transport", "import", "export", "translocate", "secrete", "release",
                    "转运", "入核", "出核", "分泌", "释放"]),
     ("catalyze", ["catalyze", "catalyse", "mediate", "convert", "cleave",
                   "催化", "介导", "转化为"]),
-    ("associate", ["bind", "binds", "interact", "associate", "form a complex",
-                   "complex with", "结合", "相互作用", "形成复合物"]),
+    ("associate", ["interact", "associate", "form a complex",
+                   "complex with", "相互作用", "形成复合物"]),
     ("signal", ["signal", "signals", "transduce", "relay",
                 "信号", "传导"]),
     ("contain", ["contains", "comprises", "consists of", "includes",
@@ -197,3 +211,80 @@ def conflicts(rels: Sequence[Relation]) -> List[Dict[str, str]]:
 def entity_table(entities: Sequence[Entity], limit: int = 40) -> List[Dict[str, object]]:
     return [{"name": e.name, "kind": e.kind, "mentions": e.count}
             for e in entities[:limit]]
+
+
+FIG_RE = re.compile(r"\b(?:Figure|Fig\.?|图)\s*(\d{1,2})\b[.:：]?", re.IGNORECASE)
+CAPTION_HINT = re.compile(
+    r"\b(shows?|shown|illustrat|schematic|represent|depict|panel|arrow|scale bar|"
+    r"error bar|wild-type|knockout|treated|表达|示意|所示)", re.IGNORECASE)
+
+
+@dataclass
+class FigureCaption:
+    label: str
+    page: Optional[int]
+    text: str
+    sentence: str
+
+
+def find_figure_captions(text: str, max_chars: int = 700) -> List[FigureCaption]:
+    """Pull ``Figure N`` captions out of running text.
+
+    Real PDFs flatten a caption into the body stream, so the caption is taken as the
+    block that *starts* at the label and runs until the next label or a paragraph
+    break.  Blocks that never mention a visual word (a bare cross-reference such as
+    "as shown in Figure 3") are dropped: they are pointers, not captions.
+    """
+    if not text:
+        return []
+    marks = [(m.start(), m.group(0).strip(), int(m.group(1))) for m in FIG_RE.finditer(text)]
+    page_marks = [(m.start(), int(m.group(1))) for m in
+                  re.finditer(r"\[\[page (\d+)\]\]", text)]
+    out: List[FigureCaption] = []
+    seen = set()
+    for i, (start, label, num) in enumerate(marks):
+        end = marks[i + 1][0] if i + 1 < len(marks) else len(text)
+        block = text[start:min(end, start + max_chars)]
+        block = re.split(r"\n\s*\n", block)[0].strip()
+        body = block[len(label):].strip(" .:：-\n")
+        if len(body) < 40 or not CAPTION_HINT.search(body):
+            continue
+        key = (num, body[:60])
+        if key in seen:
+            continue
+        seen.add(key)
+        page = None
+        for pstart, pnum in page_marks:
+            if pstart <= start:
+                page = pnum
+        first = re.split(r"(?<=[.!?。])\s+", body)[0] if body else ""
+        out.append(FigureCaption(label=f"Figure {num}", page=page, text=body,
+                                 sentence=first[:400]))
+    return out
+
+
+COMPARTMENT_HINTS: List[Tuple[str, List[str]]] = [
+    ("extracellular", ["extracellular", "secreted", "circulation", "serum", "lumen of",
+                       "outside the cell", "胞外", "分泌", "血清", "细胞外"]),
+    ("membrane", ["membrane", "transmembrane", "cell surface", "receptor at the",
+                  "膜", "跨膜", "细胞表面"]),
+    ("cytosol", ["cytosol", "cytoplasm", "cytosolic", "intracellular", "胞质", "胞内",
+                 "细胞质"]),
+    ("nucleus", ["nucleus", "nuclear", "nucleoplasm", "chromatin", "核内", "细胞核",
+                 "染色质"]),
+    ("mitochondria", ["mitochondri", "线粒体"]),
+    ("er", ["endoplasmic reticulum", "ER stress", "内质网"]),
+    ("golgi", ["golgi", "高尔基"]),
+    ("lysosome", ["lysosom", "溶酶体"]),
+    ("vesicle", ["vesicle", "endosome", "exosome", "囊泡", "内体", "外泌体"]),
+]
+
+
+def find_compartments(text: str) -> List[str]:
+    """Compartment names the material actually mentions, in canonical short form."""
+    low = text.lower()
+    out: List[str] = []
+    for cid, hints in COMPARTMENT_HINTS:
+        if any(h.lower() in low for h in hints):
+            out.append(cid)
+    return out

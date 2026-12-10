@@ -1,4 +1,4 @@
 # Example material (synthetic, not a real paper)
 
-LPS activates TLR4. TLR4 recruits MYD88 and activates NF-kB. NF-kB induces IL-6
-expression. IL-6 activates STAT3. SOCS3 inhibits STAT3 activation.
+LPS activates TLR4 at the plasma membrane. TLR4 activates NF-kB in the nucleus.
+NF-kB induces IL-6 expression. SOCS3 inhibits NF-kB activation.

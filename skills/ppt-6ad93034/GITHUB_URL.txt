@@ -1,2 +1,2 @@
-https://github.com/Lumos2026/zzu-p2-2026/tree/main/skills/ppt-6ad93034
+https://github.com/<your-account>/<repo>
 SKILL.md

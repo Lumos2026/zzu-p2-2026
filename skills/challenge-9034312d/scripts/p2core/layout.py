@@ -315,3 +315,35 @@ def fit_canvas(scene: Scene, margin: float = 4.0, max_w: float = 420.0,
         return scene.w, scene.h
     scale_to_fit(scene, margin)
     return scene.w, scene.h
+
+def route_feedback(scene: Scene, gap: float = 4.5) -> int:
+    """Give every backward relation a loop of its own.
+
+    Two nodes in adjacent columns with arrows both ways would otherwise share one
+    4 mm segment, and the inhibition bar lands on top of the activation head — the
+    figure then reads as "activation" only.  A feedback arc leaves through the
+    bottom (or the top when the bottom is taken) and comes back to the target, which
+    is also how a reviewer expects a negative feedback loop to look.
+    """
+    nmap = scene.node_map()
+    routed = 0
+    for e in scene.edges:
+        if e.via:
+            continue
+        a, b = nmap.get(e.frm), nmap.get(e.to)
+        if a is None or b is None:
+            continue
+        if b.cx >= a.cx - 1.0:          # forward or vertical: normal routing is fine
+            continue
+        band = scene.band_of(a) or scene.band_of(b)
+        below = max(a.y + a.h, b.y + b.h) + gap
+        above = min(a.y, b.y) - gap
+        if band is not None and below > band["y"] + band["h"] - 1.5 and above > 1.0:
+            e.frm_side, e.to_side = "top", "top"
+            yy = above
+        else:
+            e.frm_side, e.to_side = "bottom", "bottom"
+            yy = below
+        e.via = [(a.cx, yy), (b.cx, yy)]
+        routed += 1
+    return routed

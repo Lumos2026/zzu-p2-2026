@@ -43,6 +43,17 @@ RELATION_KINDS: Dict[str, Dict[str, Any]] = {
     "associate":   {"label": "association",   "color": "#3A3A3A", "head": "none",   "dash": "4,4"},
     "signal":      {"label": "signalling",    "color": "#C46A00", "head": "solid",  "dash": None},
     "cite":        {"label": "reference",     "color": "#8A8A8A", "head": "open",   "dash": "2,2"},
+    # Biology-specific relations the task statement calls out explicitly.  Each one
+    # differs in *both* colour and stroke pattern, so the legend alone is enough to
+    # tell recruitment from phosphorylation from ubiquitination on a printed page.
+    "recruit":     {"label": "recruitment",   "color": "#0F7B6C", "head": "solid",  "dash": "3,2"},
+    "phosphorylate": {"label": "phosphorylation", "color": "#7A4FB0", "head": "solid",
+                      "dash": "1.3,2.2"},
+    "ubiquitinate": {"label": "ubiquitination", "color": "#8A5A00", "head": "solid",
+                     "dash": "5,2,1.5,2"},
+    "bind":        {"label": "binding",       "color": "#3A3A3A", "head": "none",   "dash": "3,3"},
+    "transcribe":  {"label": "transcription", "color": "#6B4BA8", "head": "open",   "dash": None},
+    "translocate": {"label": "translocation", "color": "#0F7B6C", "head": "open",   "dash": "1,2"},
 }
 
 SHAPES = {"rect", "roundrect", "ellipse", "diamond", "hexagon", "pill", "note", "none"}
@@ -94,6 +105,7 @@ class Node:
     sublabel: str = ""
     shape: str = "roundrect"
     role: str = "entity"
+    compartment: str = ""            # extracellular | membrane | cytosol | nucleus ...
     layer: str = "layer-entities"
     style: Style = field(default_factory=Style)
     prov: List[str] = field(default_factory=list)
@@ -231,9 +243,19 @@ class Scene:
     texts: List[TextBox] = field(default_factory=list)
     charts: List[Chart] = field(default_factory=list)
     panels: List[Dict[str, Any]] = field(default_factory=list)   # sub-figure frames
+    compartments: List[Dict[str, Any]] = field(default_factory=list)  # anatomical bands
     meta: Dict[str, Any] = field(default_factory=dict)
 
     # -------------------------------------------------------------- indexing
+    def compartment(self, cid: str) -> Optional[Dict[str, Any]]:
+        for c in self.compartments:
+            if str(c.get("id")) == cid:
+                return c
+        return None
+
+    def band_of(self, node: Node) -> Optional[Dict[str, Any]]:
+        return self.compartment(node.compartment) if node.compartment else None
+
     def node_map(self) -> Dict[str, Node]:
         return {n.id: n for n in self.nodes}
 
@@ -273,6 +295,7 @@ class Scene:
             "texts": [asdict(t) for t in self.texts],
             "charts": [asdict(c) for c in self.charts],
             "panels": self.panels,
+            "compartments": self.compartments,
             "meta": self.meta,
         }
 
@@ -286,7 +309,8 @@ class Scene:
                     background=canvas.get("background", "#FFFFFF"),
                     font_family=canvas.get("font_family", Scene.font_family),
                     cjk_font_family=canvas.get("cjk_font_family", Scene.cjk_font_family),
-                    panels=d.get("panels", []), meta=d.get("meta", {}))
+                    panels=d.get("panels", []),
+                    compartments=d.get("compartments", []), meta=d.get("meta", {}))
         for nd in d.get("nodes", []):
             st = nd.pop("style", None) or {}
             scene.nodes.append(Node(style=Style(**st) if isinstance(st, dict) else Style(), **nd))

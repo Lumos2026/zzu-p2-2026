@@ -48,6 +48,18 @@ result early and improve it — a broken run with no `result.json` scores zero.
 
 ## Procedure
 
+### 0. Check the toolchain once
+
+```bash
+python -c "import matplotlib; print(matplotlib.__version__)"
+```
+
+Figures work without matplotlib — you still get the editable SVG — but the
+PDF/PNG export needs it. If the import fails, install it once
+(`pip install matplotlib`) before building rather than shipping a source file
+with no printable export. The deck pipeline needs `python-pptx`; the PDF preview
+needs an office renderer, and its absence is reported as a gap, not hidden.
+
 ### 1. Read the contract before drawing anything
 
 ```bash
@@ -68,51 +80,107 @@ it is also the artefact that makes your reasoning auditable.
 
 ```json
                 {
-          "title": "IL-6 / STAT3 feedback",
+          "title": "TLR4 / NF-kB / IL-6 axis",
           "figure_id": "figure03",
           "canvas": {
-            "w": 180,
-            "h": 100,
+            "w": 200,
+            "h": 124,
             "dpi": 600
           },
+          "compartments": [
+            {
+              "id": "ec",
+              "label": "Extracellular",
+              "style": "band",
+              "y": 6,
+              "h": 20
+            },
+            {
+              "id": "mem",
+              "label": "Plasma membrane",
+              "style": "membrane",
+              "y": 26,
+              "h": 8
+            },
+            {
+              "id": "cyt",
+              "label": "Cytosol",
+              "style": "band",
+              "y": 34,
+              "h": 36
+            },
+            {
+              "id": "nuc",
+              "label": "Nucleus",
+              "style": "band",
+              "y": 70,
+              "h": 38
+            }
+          ],
           "nodes": [
             {
               "id": "n1",
               "label": "LPS",
-              "role": "upstream",
-              "shape": "roundrect",
+              "compartment": "ec",
+              "shape": "pill",
               "x": 0,
               "y": 0,
-              "w": 24,
-              "h": 10,
+              "w": 22,
+              "h": 9,
               "prov": [
-                "quote:LPS activates TLR4"
+                "quote:LPS activates TLR4 at the plasma membrane"
               ]
             },
             {
               "id": "n2",
-              "label": "NF-kB",
-              "role": "process",
-              "shape": "hexagon",
+              "label": "TLR4",
+              "sublabel": "receptor",
+              "compartment": "mem",
               "x": 0,
               "y": 0,
               "w": 24,
-              "h": 10,
+              "h": 12,
               "prov": [
-                "p2"
+                "quote:LPS activates TLR4 at the plasma membrane"
               ]
             },
             {
               "id": "n3",
+              "label": "NF-kB",
+              "compartment": "nuc",
+              "shape": "hexagon",
+              "x": 0,
+              "y": 0,
+              "w": 26,
+              "h": 11,
+              "prov": [
+                "quote:TLR4 activates NF-kB in the nucleus"
+              ]
+            },
+            {
+              "id": "n4",
               "label": "IL-6",
-              "role": "downstream",
-              "shape": "roundrect",
+              "compartment": "ec",
+              "shape": "pill",
+              "x": 0,
+              "y": 0,
+              "w": 22,
+              "h": 9,
+              "prov": [
+                "quote:NF-kB induces IL-6 expression"
+              ]
+            },
+            {
+              "id": "n5",
+              "label": "SOCS3",
+              "compartment": "cyt",
+              "role": "measured",
               "x": 0,
               "y": 0,
               "w": 24,
               "h": 10,
               "prov": [
-                "p3"
+                "quote:SOCS3 inhibits NF-kB activation"
               ]
             }
           ],
@@ -132,12 +200,30 @@ it is also the artefact that makes your reasoning auditable.
               "to": "n3",
               "kind": "activate",
               "prov": [
+                "quote:TLR4 activates NF-kB"
+              ]
+            },
+            {
+              "id": "e3",
+              "frm": "n3",
+              "to": "n4",
+              "kind": "transcribe",
+              "prov": [
                 "quote:NF-kB induces IL-6 expression"
+              ]
+            },
+            {
+              "id": "e4",
+              "frm": "n5",
+              "to": "n3",
+              "kind": "inhibit",
+              "prov": [
+                "quote:SOCS3 inhibits NF-kB activation"
               ]
             }
           ],
           "layout": {
-            "stages": [
+            "columns": [
               [
                 "n1"
               ],
@@ -145,13 +231,16 @@ it is also the artefact that makes your reasoning auditable.
                 "n2"
               ],
               [
+                "n5"
+              ],
+              [
                 "n3"
+              ],
+              [
+                "n4"
               ]
             ],
-            "x0": 10,
-            "y0": 30,
-            "col_gap": 18,
-            "center_y": 45
+            "col_gap": 5
           },
           "legend": {
             "id": "legend-1",
@@ -160,19 +249,27 @@ it is also the artefact that makes your reasoning auditable.
               {
                 "kind": "activate",
                 "text": "activation"
+              },
+              {
+                "kind": "inhibit",
+                "text": "inhibition"
+              },
+              {
+                "kind": "transcribe",
+                "text": "transcription"
               }
             ]
           },
           "texts": [
             {
               "id": "cap",
-              "x": 10,
-              "y": 88,
-              "w": 160,
+              "x": 6,
+              "y": 112,
+              "w": 188,
               "h": 8,
-              "text": "Example only \u2014 not a formal case result.",
+              "text": "Example only, not a formal case result: compartments from the sentences, every arrow tied to the sentence it came from.",
               "kind": "caption",
-              "font_size": 7.0
+              "font_size": 6.8
             }
           ]
         }
@@ -181,6 +278,33 @@ it is also the artefact that makes your reasoning auditable.
 Every `prov` entry is a locator id from `probe.json`. If you cannot point at a
 sentence or a cell, the element is still allowed, but it must be listed in
 `uncertainty` — that is the honest way to include a judgement call.
+
+#### Where the entity sits is part of the claim
+
+If `probe.md` lists compartments, the material is telling you *where* things are,
+and a receptor drawn in the cytosol states something the paper did not say. Declare
+the bands and place each node in the band its sentence names:
+
+```json
+"compartments": [
+  {"id": "ec",  "label": "Extracellular",  "style": "band",     "y": 6,  "h": 20},
+  {"id": "mem", "label": "Plasma membrane", "style": "membrane", "y": 26, "h": 8},
+  {"id": "cyt", "label": "Cytosol",         "style": "band",     "y": 34, "h": 36},
+  {"id": "nuc", "label": "Nucleus",         "style": "band",     "y": 70, "h": 38}
+],
+"nodes": [{"id": "n2", "label": "TLR4", "compartment": "mem", "w": 24, "h": 12}],
+"layout": {"columns": [["n1"], ["n2"], ["n3"]], "col_gap": 5}
+```
+
+* `style: "membrane"` draws the bilayer as two lines; a node in that band is
+  centred on the membrane, because a transmembrane protein is *supposed* to
+  overhang both sides.
+* `columns` is upstream-to-downstream order. Nodes that share a column and a band
+  stack inside the band instead of landing on top of each other.
+* A relation pointing backwards is routed as a loop automatically — do not try to
+  fake a feedback arc with manual waypoints.
+* Leave `compartment` off when the material never says where the entity lives. A
+  guessed compartment is worse than an absent one.
 
 ### 3. Build
 
@@ -220,6 +344,7 @@ exits non-zero if one does not.
 | File | Role |
 |---|---|
 | `figure.svg` | editable source: text stays text, layers stay groups |
+| `elements.csv` | one row per entity/arrow/legend entry, with its sentence and page |
 | `figure.pdf` | vector export, TrueType subset embedded, text still text |
 | `figure.png` | raster preview at the declared dpi |
 | `figure.ir.json` | the scene IR, so the figure can be rebuilt or edited |
