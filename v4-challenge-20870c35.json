@@ -1,0 +1,52 @@
+{
+  "template": "template.pptx",
+  "count": 2,
+  "seconds": 45,
+  "slides": [
+    {
+      "layout": 0,
+      "slots": {
+        "0": "Rain by site",
+        "1": "Two gauges, one day"
+      },
+      "notes": "Compare daily rainfall at two sites.",
+      "refs": [
+        "rain.csv rows 2–3"
+      ],
+      "sec": 10,
+      "pause": 3,
+      "claim": "Compare measurements",
+      "handoff": "How large was the gap?"
+    },
+    {
+      "layout": 1,
+      "slots": {
+        "0": "South recorded 7 mm more rain",
+        "1": [
+          "North measured 12 mm and South measured 19 mm.",
+          "A single day cannot establish a regional pattern."
+        ]
+      },
+      "pt": {
+        "0": 29,
+        "1": 22
+      },
+      "notes": "North recorded twelve millimetres and South nineteen. The difference is seven millimetres. Both readings describe one day, so the comparison cannot establish a regional trend.",
+      "refs": [
+        "rain.csv rows 2–3, mm"
+      ],
+      "sec": 21,
+      "pause": 5,
+      "claim": "South recorded 7 mm more rain",
+      "handoff": "How far can this be generalized?",
+      "qa": [
+        {
+          "q": "Is this a trend?",
+          "a": "Two readings on one day cannot establish a trend.",
+          "ref": "rain.csv rows 2–3"
+        }
+      ]
+    }
+  ],
+  "reserve": 10
+}

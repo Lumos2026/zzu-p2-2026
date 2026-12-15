@@ -1,0 +1,67 @@
+{
+  "csv": "rain.csv",
+  "key": "site",
+  "metric": "mm",
+  "unit": "mm",
+  "groups": [
+    "North",
+    "South"
+  ],
+  "target": "rain",
+  "scene": {
+    "mm": 160,
+    "size": [
+      800,
+      290
+    ],
+    "nodes": [],
+    "labels": [
+      {
+        "id": "head",
+        "at": [
+          40,
+          43
+        ],
+        "label": "How much wetter was the South site?",
+        "fs": 26,
+        "weight": 700,
+        "ref": "demo line 1",
+        "role": "question"
+      },
+      {
+        "id": "method",
+        "at": [
+          40,
+          85
+        ],
+        "label": "Two gauges, one day. South minus North = {delta} {unit}.",
+        "ref": "demo line 1",
+        "role": "method"
+      },
+      {
+        "id": "limit",
+        "at": [
+          40,
+          260
+        ],
+        "label": "One day cannot establish a regional pattern.",
+        "ref": "demo line 1",
+        "role": "limit"
+      }
+    ],
+    "comparisons": [
+      {
+        "id": "rain",
+        "ref": "demo line 1",
+        "rect": [
+          135,
+          105,
+          490,
+          115
+        ],
+        "unit": "mm",
+        "role": "result"
+      }
+    ]
+  }
+}

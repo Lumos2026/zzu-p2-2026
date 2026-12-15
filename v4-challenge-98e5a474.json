@@ -1,0 +1,84 @@
+{
+  "mm": 160,
+  "size": [
+    800,
+    260
+  ],
+  "labels": [
+    {
+      "id": "head",
+      "at": [
+        40,
+        49
+      ],
+      "label": "Where a measurement is stored",
+      "fs": 26,
+      "weight": 700,
+      "ref": "demo line 1"
+    },
+    {
+      "id": "key",
+      "at": [
+        40,
+        230
+      ],
+      "label": "Arrow = reports",
+      "ref": "demo line 1"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "box": [
+        170,
+        135,
+        245,
+        74
+      ],
+      "label": "Sensor",
+      "ref": "demo line 1",
+      "region": "obs"
+    },
+    {
+      "id": "n2",
+      "box": [
+        630,
+        135,
+        245,
+        74
+      ],
+      "label": "Record",
+      "ref": "demo line 1",
+      "fill": "#e4edf8",
+      "stroke": "#2b6399"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "n1",
+      "to": "n2",
+      "end": "arrow",
+      "label": "reports",
+      "at": [
+        400,
+        118
+      ],
+      "color": "#236889",
+      "ref": "demo line 1"
+    }
+  ],
+  "regions": [
+    {
+      "id": "obs",
+      "rect": [
+        20,
+        59,
+        300,
+        135
+      ],
+      "label": "Observation",
+      "ref": "demo line 1"
+    }
+  ]
+}

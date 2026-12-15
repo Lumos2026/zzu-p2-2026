@@ -1,0 +1,17 @@
+{
+  "csv": "rain.csv",
+  "mm": 160,
+  "title": "Rainfall by site",
+  "x": "site",
+  "y": "Rainfall (mm)",
+  "series": [
+    {
+      "column": "mm",
+      "label": "Daily total",
+      "color": "#167571",
+      "error": "err"
+    }
+  ],
+  "note": "Bars show totals. Whiskers show measurement uncertainty (mm).",
+  "values": true
+}

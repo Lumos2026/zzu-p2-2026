@@ -1,0 +1,94 @@
+{
+  "mm": 160,
+  "size": [
+    960,
+    380
+  ],
+  "labels": [
+    {
+      "id": "head",
+      "at": [
+        40,
+        49
+      ],
+      "label": "Monitoring circuit",
+      "fs": 26,
+      "weight": 700,
+      "ref": "demo line 1"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "box": [
+        200,
+        150,
+        230,
+        64
+      ],
+      "label": "Gauge G1",
+      "ref": "demo line 1",
+      "ports": {
+        "OUT": [
+          "out",
+          "signal"
+        ]
+      },
+      "shape": "instrument"
+    },
+    {
+      "id": "n2",
+      "box": [
+        740,
+        150,
+        230,
+        64
+      ],
+      "label": "Logger L1",
+      "ref": "demo line 1",
+      "fill": "#e4edf8",
+      "stroke": "#2b6399",
+      "ports": {
+        "IN": [
+          "in",
+          "signal"
+        ]
+      },
+      "shape": "instrument"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "n1",
+      "to": "n2",
+      "end": "arrow",
+      "label": "OUT to IN",
+      "color": "#236889",
+      "ref": "demo line 1",
+      "kind": "signal",
+      "ports": [
+        "OUT",
+        "IN"
+      ]
+    }
+  ],
+  "types": {
+    "signal": {
+      "end": "arrow",
+      "label": "Measurement signal",
+      "color": "#236889",
+      "dash": "8 4"
+    }
+  },
+  "bom": [
+    "n1",
+    "n2"
+  ],
+  "must_reach": [
+    [
+      "n1",
+      "n2"
+    ]
+  ]
+}

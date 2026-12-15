@@ -1,0 +1,95 @@
+{
+  "template": "template.pptx",
+  "count": 2,
+  "seconds": 45,
+  "slides": [
+    {
+      "layout": 0,
+      "slots": {
+        "0": "Rain by site",
+        "1": "Two gauges, one day"
+      },
+      "notes": "Compare daily rainfall at two sites.",
+      "refs": [
+        "rain.csv rows 2–3"
+      ],
+      "sec": 10,
+      "pause": 3,
+      "claim": "Compare measurements",
+      "handoff": "How large was the gap?"
+    },
+    {
+      "layout": 1,
+      "slots": {
+        "0": "South recorded 7 mm more rain"
+      },
+      "pt": {
+        "0": 29,
+        "1": 22
+      },
+      "notes": "North recorded twelve millimetres and South nineteen. The difference is seven millimetres. Both readings describe one day, so the comparison cannot establish a regional trend.",
+      "refs": [
+        "rain.csv rows 2–3, mm"
+      ],
+      "sec": 21,
+      "pause": 5,
+      "claim": "South recorded 7 mm more rain",
+      "handoff": "How far can this be generalized?",
+      "qa": [
+        {
+          "q": "Is this a trend?",
+          "a": "Two readings on one day cannot establish a trend.",
+          "ref": "rain.csv rows 2–3"
+        }
+      ],
+      "add": [
+        {
+          "name": "Rainfall",
+          "box": [
+            50,
+            135,
+            370,
+            280
+          ],
+          "chart": {
+            "kind": "columns",
+            "categories": [
+              "North",
+              "South"
+            ],
+            "series": {
+              "Daily total": [
+                12,
+                19
+              ]
+            },
+            "unit": "Rainfall (mm)"
+          }
+        },
+        {
+          "name": "Interpretation",
+          "box": [
+            448,
+            165,
+            225,
+            190
+          ],
+          "text": "One day of observations cannot establish a regional pattern.",
+          "pt": 19
+        },
+        {
+          "name": "Evidence",
+          "box": [
+            50,
+            463,
+            600,
+            40
+          ],
+          "text": "Source: rain.csv, rows 2–3. Synthetic data.",
+          "pt": 14
+        }
+      ]
+    }
+  ],
+  "reserve": 10
+}

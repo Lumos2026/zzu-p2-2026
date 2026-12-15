@@ -1,0 +1,96 @@
+{
+  "mm": 160,
+  "size": [
+    960,
+    380
+  ],
+  "labels": [
+    {
+      "id": "head",
+      "at": [
+        40,
+        49
+      ],
+      "label": "A suppresses B in this model",
+      "fs": 26,
+      "weight": 700,
+      "ref": "demo line 1"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "box": [
+        200,
+        150,
+        230,
+        64
+      ],
+      "label": "Factor A",
+      "ref": "demo line 1",
+      "region": "test",
+      "shape": "capsule"
+    },
+    {
+      "id": "n2",
+      "box": [
+        740,
+        150,
+        230,
+        64
+      ],
+      "label": "Target B",
+      "ref": "demo line 1",
+      "fill": "#e4edf8",
+      "stroke": "#2b6399",
+      "region": "test",
+      "shape": "capsule"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "n1",
+      "to": "n2",
+      "end": "bar",
+      "label": "inhibits",
+      "color": "#a23638",
+      "ref": "demo line 1",
+      "kind": "inhibit"
+    },
+    {
+      "id": "r2",
+      "kind": "associate",
+      "from": "n2",
+      "to": "n1",
+      "return_y": 255,
+      "ref": "synthetic hypothesis"
+    }
+  ],
+  "regions": [
+    {
+      "id": "test",
+      "rect": [
+        32,
+        70,
+        896,
+        228
+      ],
+      "label": "Model compartment",
+      "ref": "synthetic diagram"
+    }
+  ],
+  "types": {
+    "inhibit": {
+      "end": "bar",
+      "label": "Inhibition",
+      "color": "#a23638"
+    },
+    "associate": {
+      "end": "line",
+      "label": "Proposed association",
+      "dash": "7 5",
+      "color": "#425977"
+    }
+  }
+}
