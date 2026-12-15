@@ -1,0 +1,70 @@
+{
+  "mm": 160,
+  "size": [
+    800,
+    260
+  ],
+  "labels": [
+    {
+      "id": "head",
+      "at": [
+        40,
+        49
+      ],
+      "label": "A suppresses B in this model",
+      "fs": 26,
+      "weight": 700,
+      "ref": "demo line 1"
+    },
+    {
+      "id": "key",
+      "at": [
+        40,
+        230
+      ],
+      "label": "T-end = inhibition",
+      "ref": "demo line 1"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "box": [
+        170,
+        135,
+        245,
+        74
+      ],
+      "label": "Factor A",
+      "ref": "demo line 1"
+    },
+    {
+      "id": "n2",
+      "box": [
+        630,
+        135,
+        245,
+        74
+      ],
+      "label": "Target B",
+      "ref": "demo line 1",
+      "fill": "#e4edf8",
+      "stroke": "#2b6399"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "n1",
+      "to": "n2",
+      "end": "bar",
+      "label": "inhibits",
+      "at": [
+        400,
+        118
+      ],
+      "color": "#a23638",
+      "ref": "demo line 1"
+    }
+  ]
+}

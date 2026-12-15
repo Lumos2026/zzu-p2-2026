@@ -1,0 +1,38 @@
+{
+  "template": "template.pptx",
+  "count": 2,
+  "seconds": 60,
+  "slides": [
+    {
+      "layout": 0,
+      "slots": {
+        "0": "Rain by site",
+        "1": "Two gauges, one day"
+      },
+      "notes": "Compare daily rainfall at two sites.",
+      "refs": [
+        "rain.csv rows 2–3"
+      ],
+      "sec": 15
+    },
+    {
+      "layout": 1,
+      "slots": {
+        "0": "South recorded 7 mm more rain",
+        "1": [
+          "North measured 12 mm and South measured 19 mm.",
+          "A single day cannot establish a regional pattern."
+        ]
+      },
+      "pt": {
+        "0": 29,
+        "1": 22
+      },
+      "notes": "Read both measurements. Subtract 12 from 19. The difference describes this day only.",
+      "refs": [
+        "rain.csv rows 2–3, mm"
+      ],
+      "sec": 45
+    }
+  ]
+}

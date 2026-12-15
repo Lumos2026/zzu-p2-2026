@@ -1,0 +1,62 @@
+{
+  "mm": 160,
+  "size": [
+    800,
+    290
+  ],
+  "nodes": [],
+  "labels": [
+    {
+      "id": "head",
+      "at": [
+        40,
+        43
+      ],
+      "label": "South recorded 7 mm more rain",
+      "fs": 26,
+      "weight": 700,
+      "ref": "demo line 1"
+    },
+    {
+      "id": "method",
+      "at": [
+        40,
+        85
+      ],
+      "label": "Daily rainfall measured by two gauges",
+      "ref": "demo line 1"
+    },
+    {
+      "id": "limit",
+      "at": [
+        40,
+        260
+      ],
+      "label": "One day cannot establish a regional pattern.",
+      "ref": "demo line 1"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "rain",
+      "ref": "demo line 1",
+      "rect": [
+        135,
+        105,
+        490,
+        115
+      ],
+      "values": [
+        [
+          "North",
+          12
+        ],
+        [
+          "South",
+          19
+        ]
+      ],
+      "unit": "mm"
+    }
+  ]
+}
